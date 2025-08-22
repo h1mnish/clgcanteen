@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ADYPU Food Menu</title>
+<style>
+/* Body & General */
+body {
+  font-family: 'Poppins', sans-serif;
+  margin: 0;
+  padding: 50px 20px;
+  background: linear-gradient(120deg,#ff9a9e 0%,#fad0c4 40%,#fad0c4 100%);
+  color: #222;
+  opacity: 0;
+  animation: fadeInBody 1.2s ease forwards;
+}
+@keyframes fadeInBody {
+  from {opacity:0;}
+  to {opacity:1;}
+}
+h1 {
+  text-align:center;
+  font-size:44px;
+  font-weight:800;
+  text-shadow:2px 4px 10px rgba(0,0,0,0.2);
+  letter-spacing:1px;
+  opacity:0;
+  animation: fadeDown 1s ease-out 0.5s forwards;
+}
+@keyframes fadeDown {
+  from {opacity:0;transform:translateY(-30px);}
+  to {opacity:1;transform:translateY(0);}
+}
+
+/* Main Tabs */
+.tabs {display:flex;justify-content:center;gap:25px;flex-wrap:wrap;margin-bottom:30px;opacity:0;animation: fadeUp 1s ease 1s forwards;}
+@keyframes fadeUp {
+  from {opacity:0;transform:translateY(25px);}
+  to {opacity:1;transform:translateY(0);}
+}
+.tabs input{display:none;}
+.tabs label{
+  padding:16px 35px;
+  border-radius:15px;
+  cursor:pointer;
+  font-weight:bold;
+  font-size:16px;
+  color:#333;
+  background: rgba(255,255,255,0.25);
+  backdrop-filter:blur(12px);
+  box-shadow:0 6px 15px rgba(0,0,0,0.2);
+  transition:all 0.35s ease;
+  text-align:center;
+}
+.tabs label small{
+  display:block;
+  font-size:13px;
+  font-weight:400;
+  margin-top:4px;
+  color:#444;
+}
+.tabs label:hover{
+  transform:translateY(-5px) scale(1.05);
+  background: rgba(255,255,255,0.45);
+  box-shadow:0 10px 20px rgba(0,0,0,0.25);
+}
+.tabs input:checked + label{
+  background: linear-gradient(135deg,#ff6f61,#ff9472);
+  color:#fff;
+  box-shadow:0 6px 20px rgba(255,111,97,0.6);
+}
+.tabs input:checked + label small{
+  color:#f9f9f9;
+}
+
+/* Tab Content */
+.tab-content{
+  display:none;
+  background: rgba(255,255,255,0.35);
+  padding:30px;
+  border-radius:20px;
+  box-shadow:0 6px 25px rgba(0,0,0,0.2);
+  backdrop-filter:blur(15px);
+  animation: fadeTab 0.7s ease-in-out;
+  margin-bottom:40px;
+}
+.tabs input:checked + label + .tab-content{display:block;}
+@keyframes fadeTab{
+  from {opacity:0;transform:translateY(20px);}
+  to {opacity:1;transform:translateY(0);}
+}
+
+/* Timing Text */
+.timing{
+  text-align:center;
+  font-size:18px;
+  font-style:italic;
+  margin-bottom:25px;
+  color:#222;
+  opacity:0;
+  animation: fadeInTiming 1s ease forwards;
+}
+@keyframes fadeInTiming{from{opacity:0;}to{opacity:1;}}
+
+/* Sub Tabs */
+.sub-tabs{
+  display:flex;
+  gap:18px;
+  margin-bottom:25px;
+  flex-wrap:wrap;
+  justify-content:center;
+}
+.sub-tabs input{display:none;}
+.sub-tabs label{
+  padding:10px 22px;
+  border-radius:10px;
+  cursor:pointer;
+  font-size:15px;
+  font-weight:600;
+  background: rgba(255,255,255,0.25);
+  backdrop-filter:blur(10px);
+  box-shadow:0 3px 12px rgba(0,0,0,0.1);
+  transition:all 0.3s ease;
+}
+.sub-tabs label:hover{
+  background: rgba(255,255,255,0.55);
+  transform:scale(1.08);
+}
+.sub-tabs input:checked + label{
+  background: linear-gradient(135deg,#007bff,#00c6ff);
+  color:#fff;
+  box-shadow:0 5px 15px rgba(0,123,255,0.4);
+}
+.sub-tab-content{
+  display:none;
+  padding:20px;
+  border-top:2px solid #ccc;
+  animation: fadeSub 0.6s ease-in-out;
+}
+.sub-tabs input:checked + label + .sub-tab-content{
+  display:block;
+}
+@keyframes fadeSub{
+  from {opacity:0;transform:translateY(15px);}
+  to {opacity:1;transform:translateY(0);}
+}
+
+/* Tables */
+table{
+  width:100%;
+  border-collapse:collapse;
+  margin-top:10px;
+  overflow:hidden;
+  border-radius:12px;
+  box-shadow:0 5px 15px rgba(0,0,0,0.15);
+}
+table th, table td{padding:14px;text-align:center;}
+table th{
+  background: linear-gradient(135deg,#ff6f61,#ff9472);
+  color:#fff;
+  font-size:16px;
+  letter-spacing:0.5px;
+}
+table tr{opacity:0;animation:fadeRow 0.6s ease forwards;}
+@keyframes fadeRow{
+  from{opacity:0;transform:translateY(10px);}
+  to{opacity:1;transform:translateY(0);}
+}
+table tr:nth-child(even){background:rgba(255,255,255,0.7);}
+table tr:nth-child(odd){background:rgba(255,255,255,0.9);}
+table td{font-size:15px;font-weight:500;color:#222;}
+table tr:hover{background:#ffe0d5;transition:0.3s;}
+
+/* Table Animation Delays */
+table tr:nth-child(1){animation-delay:0.2s;}
+table tr:nth-child(2){animation-delay:0.4s;}
+table tr:nth-child(3){animation-delay:0.6s;}
+table tr:nth-child(4){animation-delay:0.8s;}
+table tr:nth-child(5){animation-delay:1s;}
+table tr:nth-child(6){animation-delay:1.2s;}
+table tr:nth-child(7){animation-delay:1.4s;}
+table tr:nth-child(8){animation-delay:1.6s;}
+table tr:nth-child(9){animation-delay:1.8s;}
+table tr:nth-child(10){animation-delay:2s;}
+
+/* Extra Hover Animations for Tables */
+table td{
+  transition: all 0.3s ease;
+}
+table td:hover{
+  transform:scale(1.05);
+  background:rgba(255,255,255,0.8);
+}
+
+/* Additional Subtle Effects */
+.tab-content, .sub-tab-content{
+  transition: all 0.5s ease;
+}
+.tabs label, .sub-tabs label{
+  transition: all 0.35s ease;
+  user-select:none;
+}
+</style>
+</head>
+<body>
+
+<h1>🍴 ADYPU Food Menu</h1>
+
+<div class="tabs">
+  <!-- Breakfast -->
+  <input type="radio" id="breakfast" name="main-tab">
+  <label for="breakfast">Breakfast 🌅<small>7:00 AM - 11:00 AM</small></label>
+  <div class="tab-content">
+    <div class="timing">Timing: 7:00 AM - 11:00 AM</div>
+    <div class="sub-tabs">
+      <input type="radio" id="bf-north" name="bf-sub">
+      <label for="bf-north">North Indian</label>
+      <div class="sub-tab-content">
+        <table>
+          <tr><th>Item</th><th>Price</th><th>Units Left</th><th>Prep Time</th></tr>
+          <tr><td>Aloo Paratha</td><td>₹45</td><td>12</td><td>5 mins</td></tr>
+          <tr><td>Chole Bhature</td><td>₹70</td><td>8</td><td>10 mins</td></tr>
+          <tr><td>Masala Tea</td><td>₹13</td><td>25</td><td>1 min</td></tr>
+        </table>
+      </div>
+      <input type="radio" id="bf-south" name="bf-sub">
+      <label for="bf-south">South Indian</label>
+      <div class="sub-tab-content">
+        <table>
+          <tr><th>Item</th><th>Price</th><th>Units Left</th><th>Prep Time</th></tr>
+          <tr><td>Idli Sambar</td><td>₹50</td><td>20</td><td>5 mins</td></tr>
+          <tr><td>Dosa</td><td>₹70</td><td>15</td><td>7 mins</td></tr>
+          <tr><td>Onion Uttapam</td><td>₹50</td><td>13</td><td>5 mins</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lunch -->
+  <input type="radio" id="lunch" name="main-tab">
+  <label for="lunch">Lunch 🌞<small>12:00 PM - 3:00 PM</small></label>
+  <div class="tab-content">
+    <div class="timing">Timing: 12:00 PM - 3:00 PM</div>
+    <div class="sub-tabs">
+      <input type="radio" id="ln-north" name="ln-sub">
+      <label for="ln-north">North Indian</label>
+      <div class="sub-tab-content">
+        <table>
+          <tr><th>Item</th><th>Price</th><th>Units Left</th><th>Prep Time</th></tr>
+          <tr><td>Paneer Butter Masala</td><td>₹150</td><td>10</td><td>12 mins</td></tr>
+          <tr><td>Dal Makhani</td><td>₹120</td><td>14</td><td>15 mins</td></tr>
+        </table>
+      </div>
+      <input type="radio" id="ln-chinese" name="ln-sub">
+      <label for="ln-chinese">Chinese</label>
+      <div class="sub-tab-content">
+        <table>
+          <tr><th>Item</th><th>Price</th><th>Units Left</th><th>Prep Time</th></tr>
+          <tr><td>Noodles</td><td>₹100</td><td>20</td><td>10 mins</td></tr>
+          <tr><td>Manchurian</td><td>₹120</td><td>15</td><td>12 mins</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dinner -->
+  <input type="radio" id="dinner" name="main-tab">
+  <label for="dinner">Dinner 🌙<small>7:00 PM - 10:30 PM</small></label>
+  <div class="tab-content">
+    <div class="timing">Timing: 7:00 PM - 10:30 PM</div>
+    <div class="sub-tabs">
+      <input type="radio" id="dn-dessert" name="dn-sub">
+      <label for="dn-dessert">Desserts</label>
+      <div class="sub-tab-content">
+        <table>
+          <tr><th>Item</th><th>Price</th><th>Units Left</th><th>Prep Time</th></tr>
+          <tr><td>Gulab Jamun</td><td>₹40</td><td>25</td><td>3 mins</td></tr>
+          <tr><td>Ice Cream</td><td>₹60</td><td>18</td><td>1 min</td></tr>
+        </table>
+      </div>
+      <input type="radio" id="dn-fast" name="dn-sub">
+      <label for="dn-fast">Fast Food</label>
+      <div class="sub-tab-content">
+        <table>
+          <tr><th>Item</th><th>Price</th><th>Units Left</th><th>Prep Time</th></tr>
+          <tr><td>Pizza</td><td>₹250</td><td>7</td><td>15 mins</td></tr>
+          <tr><td>Pasta</td><td>₹180</td><td>12</td><td>12 mins</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
