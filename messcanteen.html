@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>College Mess & Canteens</title>
+<style>
+  :root{
+    --bg:#0b1020;
+    --panel:#121933;
+    --muted:#93a0c1;
+    --text:#e9eefc;
+    --brand:#5ef2a0;
+    --accent:#6ea8ff;
+    --danger:#ff6666;
+    --warn:#ffd166;
+    --ok:#8be28b;
+    --card:#0f1530;
+    --chip:#1b2347;
+    --glass:rgba(255,255,255,.06);
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,"Helvetica Neue",Arial;
+    color:var(--text); background:radial-gradient(1200px 600px at 20% -10%, #18224a 0%, #0b1020 60%) fixed var(--bg);
+    overflow-x:hidden;
+  }
+
+  /* Header / toolbar */
+  header{
+    position:sticky; top:0; z-index:50;
+    backdrop-filter:saturate(1.2) blur(10px);
+    background:linear-gradient(to right, rgba(17,24,48,.75), rgba(10,14,28,.6));
+    border-bottom:1px solid rgba(255,255,255,.06);
+  }
+  .bar{
+    max-width:1200px; margin:auto; padding:14px 18px; display:grid; gap:10px;
+    grid-template-columns: 1fr auto auto auto;
+    align-items:center;
+  }
+  .title{
+    display:flex; align-items:center; gap:12px; letter-spacing:.5px;
+    font-weight:800; font-size:20px;
+  }
+  .title .logo{
+    width:36px; height:36px; border-radius:12px; display:grid; place-items:center;
+    color:#0c1024; font-weight:900;
+    background:conic-gradient(from 210deg, #79ffa8, #6ea8ff, #b388ff, #79ffa8);
+    box-shadow:0 0 24px rgba(110,168,255,.35), inset 0 0 14px rgba(12,16,36,.6);
+  }
+  .title small{color:var(--muted); font-weight:600; opacity:.9}
+  .controls{display:flex; gap:10px; align-items:center}
+  .chip{
+    background:var(--chip); border:1px solid rgba(255,255,255,.08);
+    color:var(--text); padding:8px 10px; border-radius:12px; display:flex; gap:8px; align-items:center;
+    transition:.2s transform;
+  }
+  .chip:active{transform:scale(.98)}
+  .search{
+    width:360px; max-width:calc(100vw - 420px);
+    display:flex; align-items:center; gap:8px; padding:10px 12px; border-radius:14px;
+    background:var(--card); border:1px solid rgba(255,255,255,.08);
+    box-shadow:0 8px 30px -20px #000 inset;
+  }
+  .search input{
+    flex:1; background:transparent; border:0; outline:0; color:var(--text); font-size:14px;
+  }
+  .seg{
+    display:flex; gap:6px; padding:4px; border-radius:12px; background:var(--card); border:1px solid rgba(255,255,255,.08);
+  }
+  .seg button{
+    all:unset; padding:8px 12px; border-radius:10px; cursor:pointer; color:var(--muted); font-weight:700;
+  }
+  .seg button.active{background:var(--glass); color:#fff; box-shadow:0 0 0 1px rgba(255,255,255,.06) inset}
+
+  /* Layout */
+  .wrap{max-width:1200px; margin:24px auto; padding:0 18px; display:grid; grid-template-columns: 1fr 320px; gap:22px;}
+  @media (max-width:1020px){ .wrap{grid-template-columns:1fr} .cart{position:sticky; bottom:0} }
+
+  /* Tabs / canteens */
+  .tabs{display:flex; flex-wrap:wrap; gap:12px; margin:6px 0 18px}
+  .tab{
+    padding:12px 14px; border-radius:14px; cursor:pointer; user-select:none;
+    background:linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.04));
+    border:1px solid rgba(255,255,255,.08); display:flex; gap:10px; align-items:center;
+    transition:.25s transform, .25s box-shadow;
+  }
+  .tab:hover{transform:translateY(-1px)}
+  .tab.active{box-shadow:0 10px 40px -20px #000, inset 0 0 0 1px rgba(255,255,255,.08)}
+  .badge{font-size:12px; padding:3px 8px; border-radius:999px; background:var(--chip); color:#cfe2ff; border:1px solid rgba(255,255,255,.08)}
+
+  /* Grid */
+  .grid{display:grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap:16px;}
+  @media (max-width:1100px){ .grid{grid-template-columns: repeat(2, minmax(0,1fr));} }
+  @media (max-width:680px){ .grid{grid-template-columns: 1fr;} }
+
+  /* Card */
+  .card{
+    position:relative; border-radius:16px; padding:14px; overflow:hidden;
+    background:linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02));
+    border:1px solid rgba(255,255,255,.08);
+    box-shadow:0 12px 40px -28px #000;
+    transition:transform .2s ease, box-shadow .2s ease;
+  }
+  .card:hover{transform:translateY(-3px); box-shadow:0 16px 60px -30px #000}
+  .row{display:flex; gap:12px}
+  .img{
+    width:78px; height:78px; border-radius:12px; flex:0 0 auto; display:grid; place-items:center;
+    background:radial-gradient(70% 70% at 30% 30%, #1e2a58, #0b1020);
+    border:1px solid rgba(255,255,255,.08); font-size:34px;
+  }
+  .meta{flex:1}
+  .title2{font-weight:800; margin:2px 0 2px; letter-spacing:.2px}
+  .desc{font-size:12.8px; color:var(--muted); margin-bottom:6px}
+  .tags{display:flex; flex-wrap:wrap; gap:6px}
+  .tag{font-size:11px; padding:3px 8px; border-radius:999px; background:var(--chip); color:#b7c6ef; border:1px solid rgba(255,255,255,.08)}
+  .nv{background:#2a1b1b; color:#ffb3b3; border-color:#803333}
+  .veg{background:#1b2a20; color:#a6ffb0; border-color:#2b6b3f}
+  .info{display:flex; justify-content:space-between; align-items:end; margin-top:8px}
+  .price{font-weight:900}
+  .stock{
+    font-size:12px; color:var(--muted);
+  }
+  .bar{
+    height:6px; border-radius:999px; background:rgba(255,255,255,.08); overflow:hidden; margin-top:6px;
+  }
+  .bar > i{display:block; height:100%; background:linear-gradient(90deg, #8be28b, #6ea8ff); width:0%}
+  .warn{color:var(--warn)}
+  .oos{opacity:.55; filter:grayscale(.2)}
+  .controls2{display:flex; gap:8px; align-items:center; margin-top:10px}
+  .qty{display:flex; align-items:center; overflow:hidden; border-radius:10px; border:1px solid rgba(255,255,255,.12)}
+  .qty button{all:unset; cursor:pointer; padding:8px 10px; background:var(--chip)}
+  .qty input{width:42px; text-align:center; padding:8px 0; background:var(--card); color:var(--text); border:0; outline:0}
+  .btn{
+    all:unset; cursor:pointer; padding:10px 14px; border-radius:12px; font-weight:800;
+    background:linear-gradient(180deg, #6ea8ff, #4f7fe0); color:#07122b;
+    box-shadow:0 12px 28px -18px #000, inset 0 0 0 1px rgba(255,255,255,.25);
+  }
+  .btn:disabled{opacity:.5; cursor:not-allowed}
+
+  /* Cart */
+  .cart{
+    position:sticky; top:84px; align-self:start;
+    background:linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02));
+    border:1px solid rgba(255,255,255,.08); border-radius:18px; padding:16px;
+    box-shadow:0 20px 60px -40px #000;
+  }
+  .cart h3{margin:6px 0 12px}
+  .line{display:flex; justify-content:space-between; align-items:center; margin:10px 0; color:var(--muted)}
+  .cart-list{max-height:42vh; overflow:auto; padding-right:6px}
+  .cart-item{display:grid; grid-template-columns:1fr auto auto auto; gap:8px; align-items:center; padding:8px 0; border-bottom:1px dashed rgba(255,255,255,.08)}
+  .cart-item b{font-weight:700}
+  .cart .total{display:flex; justify-content:space-between; font-weight:900; font-size:18px; margin-top:12px}
+  .pay{
+    margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;
+  }
+  .pay .btn-primary{all:unset; cursor:pointer; padding:12px 14px; border-radius:12px; background:linear-gradient(180deg, #5ef2a0, #36d985); color:#062016; font-weight:900}
+  .pill{padding:8px 10px; border-radius:10px; background:var(--chip); border:1px solid rgba(255,255,255,.08)}
+  .small{font-size:12px; color:var(--muted)}
+
+  /* Toast */
+  .toast{
+    position:fixed; right:16px; bottom:16px; z-index:60; display:grid; gap:8px;
+  }
+  .toast .t{background:#0b132e; border:1px solid rgba(255,255,255,.08); color:#d3e2ff; padding:10px 12px; border-radius:12px; box-shadow:0 12px 30px -24px #000}
+  .fade-in{animation:fade .5s ease}
+  @keyframes fade{from{opacity:0; transform:translateY(8px)} to{opacity:1; transform:translateY(0)}}
+
+  /* Glow divider under header title */
+  .glow{
+    height:2px; background:linear-gradient(90deg, transparent, rgba(110,168,255,.6), rgba(94,242,160,.8), transparent);
+    filter:blur(.3px);
+  }
+
+</style>
+</head>
+<body>
+
+<header>
+  <div class="bar">
+    <div class="title">
+      <div class="logo">✦</div>
+      <div>
+        <div style="font-size:15px; opacity:.85;">Campus Food</div>
+        <div style="font-size:20px; line-height:1; font-weight:900; letter-spacing:.6px">College Mess & Canteens</div>
+      </div>
+    </div>
+
+    <div class="search">
+      <span>🔎</span>
+      <input id="q" placeholder="Search dish / canteen / tag…" />
+    </div>
+
+    <div class="seg" id="vegSeg">
+      <button data-filter="all" class="active">All</button>
+      <button data-filter="veg">Veg</button>
+      <button data-filter="nonveg">Non-Veg</button>
+    </div>
+
+    <div class="controls">
+      <div class="chip" id="sortBtn">⇅ Sort <span id="sortLabel" class="badge">Price ↑</span></div>
+      <div class="chip">⏱️ <span id="clock">--:--</span></div>
+      <div class="chip">👛 Wallet <b id="wallet">₹600</b></div>
+    </div>
+  </div>
+  <div class="glow"></div>
+</header>
+
+<div class="wrap">
+  <main>
+    <div class="tabs" id="tabs"></div>
+    <div id="grids"></div>
+  </main>
+
+  <aside class="cart" id="cartPanel">
+    <h3>🛒 Your Cart</h3>
+    <div class="line">
+      <div class="pill">Coupon: <input id="coupon" placeholder="TRY: ADYPU50" style="all:unset; padding-left:6px; width:110px"/></div>
+      <button class="pill" id="applyCoupon">Apply</button>
+    </div>
+    <div class="cart-list" id="cartList"></div>
+    <div class="line small">
+      <span>Items</span><span id="itemsCount">0</span>
+    </div>
+    <div class="line small">
+      <span>Discount</span><span id="disc">₹0</span>
+    </div>
+    <div class="total">
+      <span>Total</span><span id="total">₹0</span>
+    </div>
+    <div class="pay">
+      <button class="btn-primary" id="checkout">Checkout</button>
+      <div class="pill small">Note: Stock auto-updates on checkout</div>
+    </div>
+  </aside>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ----------------------- Data ----------------------- */
+const DATA = [
+  {
+    id:'central', name:'D-cafe', emoji:'🏛️', timing:'7am–10pm', tags:['north','south','vegan options'],
+    items:[
+      {id:'c1', name:'Masala Dosa', veg:true, price:60, stock:24, emoji:'🥞', desc:'Crispy dosa with aloo masala & sambar'},
+      {id:'c2', name:'Paneer Butter Masala', veg:true, price:100, stock:12, emoji:'🧀', desc:'Creamy tomato gravy, soft paneer'},
+      {id:'c3', name:'Egg Curry', veg:false, price:70, stock:10, emoji:'🥚', desc:'Home style, medium spice'},
+      {id:'c4', name:'Veg Thali', veg:true, price:90, stock:18, emoji:'🍛', desc:'2 sabzi, dal, rice, roti, salad'},
+      {id:'c5', name:'Chicken Biryani', veg:false, price:160, stock:9, emoji:'🍗', desc:'Aromatic long-grain rice, raita'},
+      {id:'c6', name:'Aloo Paratha (2)', veg:true, price:70, stock:20, emoji:'🥙', desc:'Served with curd & pickle'},
+      {id:'c7', name:'Idli Sambar (4)', veg:true, price:55, stock:22, emoji:'🍥', desc:'Soft idlis, coconut chutney'},
+      {id:'c8', name:'Chole Bhature', veg:true, price:75, stock:14, emoji:'🥯', desc:'Fluffy bhature, spicy chole'},
+      {id:'c9', name:'Omelette (2 eggs)', veg:false, price:40, stock:25, emoji:'🍳', desc:'Add cheese +₹10'},
+      {id:'c10', name:'Gulab Jamun (2)', veg:true, price:30, stock:30, emoji:'🧁', desc:'Warm, melt-in-mouth'}
+    ]
+  },
+  {
+    id:'foodcourt', name:'Hotel Management', emoji:'🏟️', timing:'12pm-4pm', tags:['Professional','Combos','combo deals'],
+    items:[
+      {id:'f1', name:'Margherita Pizza (8")', veg:true, price:150, stock:10, emoji:'🍕', desc:'Thin crust, basil'},
+      {id:'f2', name:'Veggie Burger', veg:true, price:100, stock:16, emoji:'🍔', desc:'Grilled patty, fresh greens'},
+      {id:'f3', name:'Chicken Burger', veg:false, price:120, stock:14, emoji:'🍔', desc:'Crispy fillet, mayo'},
+      {id:'f4', name:'French Fries', veg:true, price:80, stock:26, emoji:'🍟', desc:'Sea-salted, crispy'},
+      {id:'f5', name:'Pasta Arrabbiata', veg:true, price:120, stock:11, emoji:'🍝', desc:'Tangy & spicy'},
+      {id:'f6', name:'Grilled Sandwich', veg:true, price:70, stock:20, emoji:'🥪', desc:'Cheese, capsicum, corn'},
+      {id:'f7', name:'Cold Coffee', veg:true, price:65, stock:30, emoji:'🥤', desc:'Frappe style'},
+      {id:'f8', name:'Brownie', veg:true, price:55, stock:15, emoji:'🍫', desc:'Walnut, gooey'},
+      {id:'f9', name:'Chicken Wrap', veg:false, price:95, stock:12, emoji:'🌯', desc:'Smoky grill'},
+      {id:'f10', name:'Ice Cream (2 scoops)', veg:true, price:100, stock:28, emoji:'🍨', desc:'Vanilla/Strawberry'}
+    ]
+  },
+  {
+    id:'chai', name:'School Of Engineering Canteen', emoji:'🫖', timing:'24×7', tags:['Budget','Friendly','night-owls'],
+    items:[
+      {id:'t1', name:'Masala Chai', veg:true, price:8, stock:100, emoji:'🫖', desc:'Kadak!'},
+      {id:'t2', name:'Filter Coffee', veg:true, price:20, stock:80, emoji:'☕', desc:'South Indian style'},
+      {id:'t3', name:'Samosa', veg:true, price:10, stock:60, emoji:'🥟', desc:'2 pcs, mint chutney'},
+      {id:'t4', name:'Maggi', veg:true, price:25, stock:45, emoji:'🍜', desc:'Add cheese +₹10'},
+      {id:'t5', name:'Poha', veg:true, price:15, stock:35, emoji:'🥣', desc:'Light breakfast'},
+      {id:'t6', name:'Bread Omelette', veg:false, price:25, stock:20, emoji:'🍞', desc:'2 eggs'},
+      {id:'t7', name:'Vada Pav', veg:true, price:15, stock:50, emoji:'🥯', desc:'Mumbai style'},
+      {id:'t8', name:'Bun Maska', veg:true, price:20, stock:40, emoji:'🥖', desc:'Amul butter'},
+      {id:'t9', name:'Jeera Soda', veg:true, price:25, stock:30, emoji:'🥤', desc:'Chilled'},
+      {id:'t10', name:'Chocolate Milk', veg:true, price:25, stock:25, emoji:'🥛', desc:'Cold & sweet'}
+    ]
+  }
+];
+
+/* ----------------------- State ----------------------- */
+let wallet = 600;
+let filter = 'all'; // all|veg|nonveg
+let sortAsc = true; // price asc/desc
+let activeTab = DATA[0].id;
+const cart = new Map(); // key: itemKey (canteenId_itemId) -> {name, price, qty, canteenId}
+
+/* ----------------------- Utils ----------------------- */
+const el = sel => document.querySelector(sel);
+const div = (c='', html='') => {
+  const d = document.createElement('div'); if(c) d.className = c; if(html) d.innerHTML = html; return d;
+};
+const toastBox = el('#toast');
+const toast = (msg) => {
+  const t = div('t fade-in', msg);
+  toastBox.appendChild(t);
+  setTimeout(()=>t.remove(), 2200);
+};
+const money = n => `₹${n}`;
+
+/* ----------------------- Render Tabs ----------------------- */
+const tabsEl = el('#tabs');
+DATA.forEach(c => {
+  const t = div('tab', `
+    <span style="font-size:18px">${c.emoji}</span>
+    <b>${c.name}</b>
+    <span class="badge">${c.timing}</span>
+    <span class="badge">${c.tags.slice(0,2).join(' • ')}</span>
+  `);
+  t.dataset.id = c.id;
+  if(c.id===activeTab) t.classList.add('active');
+  t.addEventListener('click', ()=>{ activeTab=c.id; [...tabsEl.children].forEach(x=>x.classList.remove('active')); t.classList.add('active'); renderGrids(); });
+  tabsEl.appendChild(t);
+});
+
+/* ----------------------- Render Grids ----------------------- */
+const gridsEl = el('#grids');
+function pct(a,b){return Math.max(0, Math.min(100, Math.round((a/b)*100)))}
+function itemKey(canteenId, itemId){ return `${canteenId}_${itemId}` }
+
+function renderGrids(){
+  gridsEl.innerHTML = '';
+  DATA.forEach(c => {
+    const show = (c.id===activeTab) ? '' : 'display:none';
+    const wrap = div('', `<div style="${show}">
+      <div class="grid" id="grid_${c.id}"></div>
+    </div>`);
+    gridsEl.appendChild(wrap);
+
+    // Filter + sort
+    let items = c.items.slice();
+    if(filter==='veg') items = items.filter(i=>i.veg);
+    if(filter==='nonveg') items = items.filter(i=>!i.veg);
+    items.sort((a,b)=> sortAsc ? a.price-b.price : b.price-a.price);
+
+    const grid = wrap.querySelector(`#grid_${c.id}`);
+    items.forEach(i=>{
+      const maxStock = Math.max(1, Math.max(...c.items.map(x=>x.stockInitial ?? x.stock), 10));
+      if(i.stockInitial===undefined) i.stockInitial = Math.max(i.stock, 10);
+      const low = i.stock<=3;
+      const oos = i.stock<=0;
+
+      const card = div('card'+(oos?' oos':'')); card.dataset.name = i.name.toLowerCase();
+      const vtag = i.veg ? '<span class="tag veg">Veg</span>' : '<span class="tag nv">Non-Veg</span>';
+      card.innerHTML = `
+        <div class="row">
+          <div class="img">${i.emoji}</div>
+          <div class="meta">
+            <div class="title2">${i.name}</div>
+            <div class="desc">${i.desc}</div>
+            <div class="tags">${vtag} <span class="tag">₹${i.price}</span> <span class="tag">${c.name.split(' ')[0]}</span></div>
+            <div class="info">
+              <div>
+                <div class="price">${money(i.price)}</div>
+                <div class="stock ${low?'warn':''}">${oos?'Out of stock': `Stock: ${i.stock} left`}</div>
+              </div>
+              <div class="controls2">
+                <div class="qty">
+                  <button aria-label="decrease">−</button>
+                  <input type="number" min="1" value="1"/>
+                  <button aria-label="increase">+</button>
+                </div>
+                <button class="btn" ${oos?'disabled':''}>Add</button>
+              </div>
+            </div>
+            <div class="bar"><i style="width:${pct(i.stock,i.stockInitial)}%"></i></div>
+          </div>
+        </div>
+      `;
+      const [minus, qtyInput, plus] = card.querySelectorAll('.qty *');
+      minus.onclick=()=> qtyInput.value = Math.max(1, (+qtyInput.value||1)-1);
+      plus.onclick=()=> qtyInput.value = Math.min(99, (+qtyInput.value||1)+1);
+      card.querySelector('.btn').onclick=()=>{
+        const qty = Math.max(1, Math.min(99, +qtyInput.value||1));
+        if(qty>i.stock) return toast('Not enough stock!');
+        const key = itemKey(c.id, i.id);
+        const existing = cart.get(key) || {name:i.name, price:i.price, qty:0, canteenId:c.id};
+        existing.qty += qty;
+        cart.set(key, existing);
+        renderCart();
+        toast(`Added ${qty} × ${i.name}`);
+      };
+      grid.appendChild(card);
+    });
+  });
+}
+renderGrids();
+
+/* ----------------------- Search / Filter / Sort ----------------------- */
+el('#q').addEventListener('input', (e)=>{
+  const q = e.target.value.toLowerCase().trim();
+  [...document.querySelectorAll('.card')].forEach(card=>{
+    const name = card.dataset.name || '';
+    card.style.display = name.includes(q) ? '' : 'none';
+  });
+});
+
+el('#vegSeg').addEventListener('click', (e)=>{
+  if(e.target.tagName!=='BUTTON') return;
+  [...e.currentTarget.children].forEach(b=>b.classList.remove('active'));
+  e.target.classList.add('active');
+  filter = e.target.dataset.filter;
+  renderGrids();
+});
+
+el('#sortBtn').addEventListener('click', ()=>{
+  sortAsc = !sortAsc;
+  el('#sortLabel').textContent = `Price ${sortAsc?'↑':'↓'}`;
+  renderGrids();
+});
+
+/* ----------------------- Clock ----------------------- */
+function tick(){
+  const d = new Date();
+  const t = d.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+  el('#clock').textContent = t;
+  requestAnimationFrame(()=>setTimeout(tick, 1000));
+}
+tick();
+
+/* ----------------------- Cart / Checkout ----------------------- */
+function renderCart(){
+  const list = el('#cartList'); list.innerHTML='';
+  let total = 0, count=0;
+  cart.forEach((v,k)=>{
+    const row = div('cart-item', `
+      <b>${v.name}</b>
+      <span class="small">₹${v.price}</span>
+      <div class="qty">
+        <button>−</button>
+        <input type="number" min="1" value="${v.qty}" />
+        <button>+</button>
+      </div>
+      <button class="pill">✕</button>
+    `);
+    const [minus, input, plus] = row.querySelectorAll('.qty *');
+    minus.onclick=()=>{ input.value=Math.max(1,(+input.value||1)-1); v.qty=+input.value; update(); };
+    plus.onclick=()=>{ input.value=Math.min(99,(+input.value||1)+1); v.qty=+input.value; update(); };
+    input.onchange=()=>{ v.qty=Math.max(1, Math.min(99, +input.value||1)); input.value=v.qty; update(); };
+    row.querySelector('.pill').onclick=()=>{ cart.delete(k); renderCart(); };
+    list.appendChild(row);
+
+    total += v.price * v.qty;
+    count += v.qty;
+  });
+
+  const discount = currentDiscount(total);
+  el('#itemsCount').textContent = count;
+  el('#disc').textContent = money(discount);
+  el('#total').textContent = money(Math.max(0, total - discount));
+  el('#wallet').textContent = money(wallet);
+}
+
+function currentDiscount(sum){
+  const code = (el('#coupon').value||'').trim().toUpperCase();
+  if(code==='ADYPU50') return Math.min(50, sum*0.5);
+  if(code==='SOE10')  return Math.floor(sum*0.10);
+  return 0;
+}
+el('#applyCoupon').onclick=()=>{ renderCart(); toast('Coupon applied (if valid)'); };
+
+el('#checkout').onclick=()=>{
+  // Validate stock before charging wallet
+  let sum=0; let ok=true;
+  cart.forEach((v,k)=>{
+    const [cId,iId] = k.split('_');
+    const canteen = DATA.find(x=>x.id===cId);
+    const item = canteen.items.find(x=>x.id===iId);
+    if(v.qty>item.stock) ok=false;
+    sum += v.price*v.qty;
+  });
+  if(!ok) return toast('Stock changed. Adjust quantities.');
+
+  const discount = currentDiscount(sum);
+  const payable = Math.max(0, sum - discount);
+  if(payable>wallet) return toast('Insufficient wallet balance.');
+
+  // Deduct stock
+  cart.forEach((v,k)=>{
+    const [cId,iId] = k.split('_');
+    const canteen = DATA.find(x=>x.id===cId);
+    const item = canteen.items.find(x=>x.id===iId);
+    item.stock -= v.qty;
+  });
+
+  wallet -= payable;
+  cart.clear();
+  renderCart();
+  renderGrids();
+  toast(`Payment successful! Debited ${money(payable)}`);
+};
+
+/* Initial render */
+renderCart();
+</script>
+</body>
+</html>
